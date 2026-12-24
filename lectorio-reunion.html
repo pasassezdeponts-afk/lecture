@@ -153,6 +153,21 @@ dialog input[type=checkbox]{width:20px;height:20px;min-height:0;vertical-align:m
 .son-choice{text-align:center!important;font-size:1.35rem!important;min-height:58px}
 .syllabe-construit{min-height:64px;display:flex;align-items:center;justify-content:center;background:#fff8df;border:2px dashed var(--soleil);border-radius:14px;margin:.8rem 0;padding:.6rem;font-size:1.6rem;font-weight:900;color:var(--ocean-fonce);text-align:center}
 .syllabe-choix{justify-content:center}
+.accueil-simple{text-align:center;background:linear-gradient(135deg,#e8f8ef,#fff8df);border:3px solid #b9dedd}
+.accueil-simple .grand-emoji{font-size:4rem;display:block}
+.accueil-simple h2{font-size:1.45rem;margin:.35rem 0}
+.accueil-simple p{font-size:1rem}
+.bouton-commencer{font-size:1.25rem;min-height:64px;padding:.8rem 1.4rem}
+.actions-secondaires{display:flex;justify-content:center;gap:.55rem;flex-wrap:wrap}
+.etapes-bienvenue{display:grid;grid-template-columns:repeat(3,1fr);gap:.55rem;margin:1rem 0}
+.etape-bienvenue{background:#f0f8f5;border-radius:14px;padding:.75rem .45rem;font-size:.85rem;font-weight:800;text-align:center}
+.etape-bienvenue span{display:block;font-size:1.8rem;margin-bottom:.25rem}
+.etape-lecture{font-weight:900;color:var(--ocean-fonce);text-align:center;margin:.35rem 0}
+.mode-simple .xpzone{display:none}
+.mode-simple .legende{display:none!important}
+.mode-simple .footer{padding-bottom:5rem}
+summary{cursor:pointer;font-weight:900;color:var(--ocean-fonce)}
+@media(max-width:480px){.etapes-bienvenue{grid-template-columns:1fr}.accueil-simple .grand-emoji{font-size:3rem}.bouton-commencer{width:100%}}
 </style>
 </head>
 <body>
@@ -171,8 +186,17 @@ dialog input[type=checkbox]{width:20px;height:20px;min-height:0;vertical-align:m
 </header>
 <main id="contenu">
   <section id="vueAccueil">
-    <div class="bubble">🐦 <b>Salut, moi c’est Tui, le tuit-tuit !</b><br><span id="messageAccueil">Choisis une mission. Écoute les consignes, lis à ton rythme et collectionne les étoiles de l’île.</span><br><button class="small ghost" data-action="ecouter-accueil">🔊 Écouter la consigne</button></div>
-    <div class="card">
+    <div class="bubble" id="bubbleAccueil">🐦 <b>Salut, moi c’est Tui, le tuit-tuit !</b><br><span id="messageAccueil">Choisis une mission. Écoute les consignes, lis à ton rythme et collectionne les étoiles de l’île.</span><br><button class="small ghost" data-action="ecouter-accueil">🔊 Écouter la consigne</button></div>
+    <div class="card accueil-simple cache" id="accueilSimple">
+      <span class="grand-emoji">🐦</span>
+      <h2 id="titreAccueilSimple">Prêt pour une nouvelle aventure ?</h2>
+      <p id="texteAccueilSimple">Tui te propose une mission. Tu lis, tu joues et tu découvres La Réunion, une petite étape à la fois.</p>
+      <p id="progressSimple" class="consigne"></p>
+      <div class="big"><button id="btnCommencer" class="bouton-commencer" data-action="commencer">▶ Commencer avec Tui</button></div>
+      <div class="actions-secondaires"><button id="btnChoisirMission" class="ghost" data-action="choisir-mission">📚 Choisir une mission</button><button class="ghost" data-vue="syllabique">🔤 Jouer avec les sons</button></div>
+      <button class="small ghost" data-action="ecouter-accueil">🔊 Écouter Tui</button>
+    </div>
+    <div class="card" id="zoneConfiguration">
       <div class="toolbar">
         <label>Mon prénom, si tu veux<input id="prenom" type="text" maxlength="20" autocomplete="off" placeholder="Ton prénom"></label>
         <label>Mon âge<select id="selAge"><option value="5">5 ans</option><option value="6">6 ans</option><option value="7">7 ans</option><option value="8">8 ans</option><option value="9">9 ans</option><option value="10">10 ans</option><option value="11">11 ans</option></select></label>
@@ -180,12 +204,12 @@ dialog input[type=checkbox]{width:20px;height:20px;min-height:0;vertical-align:m
       </div>
       <div class="chips" id="chipsCentre" aria-label="Filtrer par thème"></div>
     </div>
-    <div class="card age-banner">
+    <div class="card age-banner" id="carteSonsAccueil">
       <h2>🔤 Je m’entraîne avec les sons</h2>
       <p id="txtSonsAccueil">Cartes, association graphème–phonème et syllabes à assembler. Les révisions reviennent au bon moment pour t’aider à mémoriser.</p>
       <button data-vue="syllabique">🧩 Commencer l’entraînement</button>
     </div>
-    <div class="card">
+    <div class="card" id="carteCartePei">
       <h2>🗺️ Mon voyage dans l’île</h2>
       <p class="consigne">Termine une mission pour colorer une étape. Touche une étape pour filtrer les missions.</p>
       <div class="carte" id="cartePei"></div>
@@ -196,20 +220,28 @@ dialog input[type=checkbox]{width:20px;height:20px;min-height:0;vertical-align:m
       <p id="txtReco"></p>
       <div class="big"><button data-action="reco">C’est parti ! →</button></div>
     </div>
-    <div class="card">
+    <div class="card" id="carteMissions">
       <h2>📚 Les missions <span id="compteurMissions" class="consigne"></span></h2>
       <div class="grille" id="grille"></div>
     </div>
   </section>
   <section id="vueTexte" class="cache">
-    <div class="card">
+    <div class="card" id="carteLectureTexte">
       <div class="toolbar">
-        <button class="ghost" data-action="retour">← Ma carte</button>
+        <button class="ghost" data-action="retour">← Accueil</button>
         <strong id="titreTexte"></strong>
         <span class="spacer"></span>
         <span class="etoiles-grandes" id="etoilesTexte" aria-label="Étoiles de la mission"></span>
       </div>
-      <div class="toolbar">
+      <div class="toolbar cache" id="outilsLectureSimples">
+        <button class="ghost small" data-action="ecouter-texte">🔊 Écouter</button>
+        <button class="doux small" data-action="arreter-audio">⏹ Stop</button>
+        <button class="ghost small" data-action="taille" data-delta="-1" aria-label="Réduire le texte">A−</button>
+        <button class="ghost small" data-action="taille" data-delta="1" aria-label="Agrandir le texte">A+</button>
+        <button id="btnEtapePrecedente" class="ghost small cache" data-action="etape-retour">← Étape précédente</button>
+      </div>
+      <p id="etapeLecture" class="etape-lecture cache" aria-live="polite"></p>
+      <div class="toolbar" id="outilsLectureComplets">
         <label>Aide de lecture<select id="selMode"><option value="sons">🎨 Sons colorés</option><option value="syllabes">🧩 Syllabes</option><option value="muettes">🤫 Lettres muettes</option><option value="plain">🚀 Sans aide</option></select></label>
         <button class="ghost small" data-action="taille" data-delta="-1" aria-label="Réduire le texte">A−</button>
         <button class="ghost small" data-action="taille" data-delta="1" aria-label="Agrandir le texte">A+</button>
@@ -220,16 +252,16 @@ dialog input[type=checkbox]{width:20px;height:20px;min-height:0;vertical-align:m
       <article id="lecture" aria-label="Texte de la mission"></article>
       <div class="legende" id="legende"><span><i class="dot" style="background:#137a4b"></i>voyelles</span><span><i class="dot" style="background:#245fa8"></i>ou, ai, eau…</span><span><i class="dot" style="background:#a44b16"></i>on, an, in…</span><span><i class="dot" style="background:#7041a8"></i>oi, ui, gn, ill</span><span><i class="dot" style="background:#8a5a00"></i>ch, ph, tion…</span><span><i class="dot" style="background:#7b8b91"></i>lettres muettes</span></div>
     </div>
-    <div class="card">
+    <div class="card" id="carteVocab">
       <h2>🗣️ Mes mots de l’île</h2>
       <div class="vocab-list" id="vocab"></div>
     </div>
-    <div class="card culture">
+    <div class="card culture" id="carteCulture">
       <h2>💡 Le savais-tu ?</h2>
       <p id="faitCulture"></p>
       <button class="small ghost" data-action="ecouter-fait">🔊 Écouter la découverte</button>
     </div>
-    <div class="card">
+    <div class="card" id="carteDefiLecture">
       <h2>🎧 Défi lecture, à ton rythme</h2>
       <p class="consigne">Lis le texte à voix haute. Le chrono est seulement un repère : il n’y a pas de vitesse à battre. Demande de l’aide si tu en as besoin.</p>
       <div class="chrono" id="chrono" aria-label="Temps de lecture">00:00</div>
@@ -247,14 +279,14 @@ dialog input[type=checkbox]{width:20px;height:20px;min-height:0;vertical-align:m
       <p id="microStatut" class="consigne" aria-live="polite"></p>
       <div id="microResultat" aria-live="polite"></div>
     </div>
-    <div class="card">
+    <div class="card" id="carteQuiz">
       <h2>🧠 Défi compréhension</h2>
       <p class="consigne">Choisis une réponse, puis vérifie. Après chaque question, Tui t’explique la réponse.</p>
       <div class="quiz-progress" id="quizProgress"></div>
       <div id="quiz" tabindex="-1"></div>
       <div id="resQuiz" aria-live="polite"></div>
     </div>
-    <div class="card defi">
+    <div class="card defi" id="carteDefiIle">
       <h2>🌺 Défi de l’île, hors écran</h2>
       <p id="defiTexte"></p>
       <div class="big"><button class="ghost small" data-action="ecouter-defi">🔊 Écouter le défi</button><button id="btnDefi" class="soleil" data-action="defi-fait">J’ai relevé le défi ! 🌟</button></div>
@@ -263,12 +295,13 @@ dialog input[type=checkbox]{width:20px;height:20px;min-height:0;vertical-align:m
       <span class="grand-emoji">🏝️</span>
       <h2>Mission de l’île terminée !</h2>
       <p id="txtFinMission"></p>
-      <div class="big"><button class="ghost" data-action="retour">🗺️ Ma carte</button><button id="btnNext" data-action="next">Mission suivante →</button></div>
+      <div class="big"><button class="ghost" data-action="retour">🏠 Accueil</button><button id="btnNext" data-action="next">Mission suivante →</button></div>
     </div>
   </section>
   <section id="vueSyllabique" class="cache">
-    <div class="bubble">🐦 <b>Bienvenue dans l’atelier des sons !</b><br><span id="messageSons">Écoute, répète et joue avec les graphèmes et les phonèmes.</span><br><button class="small ghost" data-action="ecouter-sons-consigne">🔊 Écouter la consigne</button></div>
-    <div class="card">
+    <div class="bubble" id="bubbleSons">🐦 <b>Bienvenue dans l’atelier des sons !</b><br><span id="messageSons">Écoute, répète et joue avec les graphèmes et les phonèmes.</span><br><button class="small ghost" data-action="ecouter-sons-consigne">🔊 Écouter la consigne</button></div>
+    <div class="bubble cache" id="consigneSonsSimple">🐦 <b>Un jeu à la fois.</b> Écoute, touche, puis continue. Tu peux demander de l’aide quand tu veux.</div>
+    <div class="card" id="carteConfigurationSons">
       <div class="toolbar"><label>Mon niveau de lecture<select id="selGroupeSons"><option value="1">Débutant — sons simples</option><option value="2">Intermédiaire — graphèmes courants</option><option value="3">Avancé — graphèmes complexes</option></select></label><span class="consigne">Ce réglage est indépendant de mon âge.</span></div>
       <div class="stats3"><div class="stat"><b id="stSonsVus">0</b><span>sons rencontrés</span></div><div class="stat"><b id="stSonsAcquis">0</b><span>sons acquis</span></div><div class="stat"><b id="stSonsReviser">0</b><span>sons à revoir</span></div></div>
       <div class="chips" aria-label="Activités des sons"><button class="chip on" data-action="sons-onglet" data-onglet="decouvrir">🃏 Je découvre</button><button class="chip" data-action="sons-onglet" data-onglet="association">👂 J’associe</button><button class="chip" data-action="sons-onglet" data-onglet="syllabes">🧩 J’assemble</button></div>
@@ -281,7 +314,7 @@ dialog input[type=checkbox]{width:20px;height:20px;min-height:0;vertical-align:m
     </div>
     <div class="card cache" id="panelAssociation"><h2>👂 J’associe le son et les lettres</h2><div id="quizSons"></div></div>
     <div class="card cache" id="panelSyllabes"><h2>🧩 J’assemble les syllabes</h2><div id="atelierSyllabes"></div></div>
-    <div class="card"><h2>🔁 Mes révisions espacées</h2><p id="txtReviser" class="consigne"></p><button class="ghost" data-action="sons-reviser">Réviser les sons dus</button></div>
+    <div class="card" id="carteRevisionsSons"><h2>🔁 Mes révisions espacées</h2><p id="txtReviser" class="consigne"></p><button class="ghost" data-action="sons-reviser">Réviser les sons dus</button></div>
   </section>
   <section id="vueProg" class="cache">
     <div class="bubble">🐦 <b>Voici ton carnet de voyage !</b> Tu te compares seulement à toi-même. Chaque essai t’aide à grandir.</div>
@@ -301,15 +334,24 @@ dialog input[type=checkbox]{width:20px;height:20px;min-height:0;vertical-align:m
   </section>
 </main>
 <nav aria-label="Navigation principale">
-  <button id="navAccueil" class="on" data-vue="accueil"><span>🗺️</span>Missions</button>
-  <button id="navSons" data-vue="syllabique"><span>🔤</span>Les sons</button>
+  <button id="navAccueil" class="on" data-vue="accueil"><span>📖</span>Lire</button>
+  <button id="navSons" data-vue="syllabique"><span>🔤</span>Sons</button>
   <button id="navProg" data-vue="prog"><span>📊</span>Mon carnet</button>
   <button data-action="parents"><span>🔒</span>Pour les grands</button>
 </nav>
+<dialog id="dlgBienvenue" aria-labelledby="titreBienvenue">
+  <div class="reward-hero"><span class="reward-emoji">🐦</span><h2 id="titreBienvenue">Bienvenue dans Lectorio Péi !</h2><p>Je suis Tui. Je vais te guider, une petite étape à la fois.</p></div>
+  <div class="etapes-bienvenue"><div class="etape-bienvenue"><span>📖</span>Je lis une histoire</div><div class="etape-bienvenue"><span>🧠</span>Je réponds à une question</div><div class="etape-bienvenue"><span>🌺</span>Je découvre l’île</div></div>
+  <label for="bienvenueAge">Quel âge as-tu ?<select id="bienvenueAge"><option value="5">5 ans</option><option value="6">6 ans</option><option value="7">7 ans</option><option value="8">8 ans</option><option value="9">9 ans</option><option value="10">10 ans</option><option value="11">11 ans</option></select></label>
+  <div class="big"><button class="bouton-commencer" data-action="bienvenue-commencer">▶ C’est parti avec Tui !</button></div>
+  <div class="big"><button class="ghost small" data-action="bienvenue-parents">Je suis un grand</button></div>
+  <p class="consigne">Tu pourras choisir une autre mission ou jouer avec les sons après ta première histoire.</p>
+</dialog>
 <dialog id="dlgParents" aria-labelledby="titreParents">
   <h2 id="titreParents">🔒 Pour les grands</h2>
   <p class="consigne">Cet espace contient les réglages et le rapport local. Il n’y a aucun compte et aucune publicité.</p>
   <div id="rapportParents" class="resultat"></div>
+  <label><input type="checkbox" id="chkSimple"> Utiliser l’interface simplifiée pour l’enfant</label>
   <label><input type="checkbox" id="chkAudio"> Autoriser la lecture audio avec la voix de l’appareil</label>
   <label><input type="checkbox" id="chkAnimations"> Autoriser les animations et les confettis</label>
   <label><input type="checkbox" id="chkMicro"> Autoriser le contrôle facultatif par transcription vocale</label>
@@ -2083,7 +2125,7 @@ const AtelierSyllabes={
 };
 
 function etatInitial(){
-  return {xp:0,textes:{},badges:[],recompenses:[],prenom:"",age:6,niveauSons:1,microConsent:false,microPinHash:"",syllabique:{cartes:{},mots:[]},reglages:{audio:true,taille:0,mode:"sons",animations:true,micro:false}};
+  return {xp:0,textes:{},badges:[],recompenses:[],prenom:"",age:6,niveauSons:1,bienvenueVue:false,microConsent:false,microPinHash:"",syllabique:{cartes:{},mots:[]},reglages:{audio:true,taille:0,mode:"sons",animations:true,micro:false,simple:true}};
 }
 function chargerEtat(){
   const base=etatInitial();
@@ -2102,17 +2144,19 @@ function chargerEtat(){
     niveauSons:Number.isInteger(sauvegarde.niveauSons)&&sauvegarde.niveauSons>=1&&sauvegarde.niveauSons<=3?sauvegarde.niveauSons:niveauSonsDefaut(Number.isInteger(sauvegarde.age)?sauvegarde.age:6),
     microConsent,
     microPinHash,
+    bienvenueVue:sauvegarde.bienvenueVue===true,
     syllabique:{
       cartes:sauvegarde.syllabique&&sauvegarde.syllabique.cartes&&typeof sauvegarde.syllabique.cartes==="object"&&!Array.isArray(sauvegarde.syllabique.cartes)?Object.fromEntries(Object.entries(sauvegarde.syllabique.cartes).filter(([grapheme,carte])=>SONS.some(candidate=>candidate.g===grapheme)&&carte&&typeof carte==="object"&&!Array.isArray(carte))):{},
       mots:sauvegarde.syllabique&&Array.isArray(sauvegarde.syllabique.mots)?[...new Set(sauvegarde.syllabique.mots.filter(mot=>MOTS_SYLLABES.some(candidate=>candidate.mot===mot)))]:[]
     },
     prenom:typeof sauvegarde.prenom==="string"?sauvegarde.prenom.slice(0,20):"",
-    reglages:{...base.reglages,...reglagesSauvegarde,micro:reglagesSauvegarde.micro===true&&microConsent}
+    reglages:{...base.reglages,...reglagesSauvegarde,micro:reglagesSauvegarde.micro===true&&microConsent,simple:reglagesSauvegarde.simple!==false}
   };
 }
 let etat=chargerEtat();
 let texte=null;
 let vueActive="accueil";
+let etapeLecture="lire";
 let centreSel="tous";
 let regionSel="toutes";
 let wasm=null;
@@ -2392,7 +2436,8 @@ const ControleLecture={
     $("btnMicroStop").disabled=!actif||Boolean(this.session&&this.session.arret);
   },
   afficher(){
-    const visible=Boolean(texte&&vueActive==="texte"&&etat.reglages.micro&&etat.microConsent);
+    const visible=Boolean(texte&&vueActive==="texte"&&etat.reglages.micro&&etat.microConsent&&(!etat.reglages.simple||etapeLecture==="lire"));
+    if(!visible&&this.session)this.annuler();
     $("cardMicro").classList.toggle("cache",!visible);
     if(visible&&!this.session&&!$("microStatut").textContent)$("microStatut").textContent="Facultatif : écoute le modèle, puis clique sur Je lis.";
     this.majBoutons();
@@ -2504,7 +2549,11 @@ const ControleLecture={
     if(this.session===session)this.session=null;
     this.majBoutons();
   },
-  annuler(){this.annulerSession(this.session);},
+  annuler(){
+    const actif=Boolean(this.session);
+    this.annulerSession(this.session);
+    if(actif){$("microStatut").textContent="";$("microResultat").innerHTML="";}
+  },
   reinit(){
     this.annuler();
     $("microStatut").textContent="";
@@ -2635,7 +2684,9 @@ const Lecture={
   valider(aide){
     if(aide==="relire"){
       notifier("Pas de problème : relis tranquillement, même avec les aides.");
+      etapeLecture="lire";
       this.reinit();
+      UI.afficherEtapes();
       return;
     }
     if(this.ecoulee<=0){notifier("Commence puis termine ta lecture avant de valider.");return;}
@@ -2658,6 +2709,8 @@ const Lecture={
     majBadges();
     majRecompenses();
     UI.majFicheAffichage();
+    etapeLecture="comprendre";
+    UI.afficherEtapes();
   }
 };
 const Quiz={
@@ -2769,8 +2822,15 @@ const Quiz={
     majBadges();
     majRecompenses();
     UI.majFicheAffichage();
+    etapeLecture=reussi?"decouvrir":"comprendre";
+    UI.afficherEtapes();
   },
-  rejouer(){this.construire();$("quiz").focus();}
+  rejouer(){
+    etapeLecture="comprendre";
+    this.construire();
+    UI.afficherEtapes();
+    $("quiz").focus();
+  }
 };
 const Defi={
   afficher(){
@@ -2792,11 +2852,14 @@ const Defi={
     majRecompenses();
     this.afficher();
     UI.majFicheAffichage();
+    etapeLecture="decouvrir";
+    UI.afficherEtapes();
     confetti();
   }
 };
 const UI={
   recommandeId:null,
+  choixMissionOuvert:false,
   async demarrer(){
     await initialiserMoteur();
     this.bind();
@@ -2807,11 +2870,108 @@ const UI={
     $("selMode").value=etat.reglages.mode;
     AudioLocal.majBouton();
     $("chkAnimations").checked=etat.reglages.animations;
+    $("chkSimple").checked=etat.reglages.simple!==false;
+    $("bienvenueAge").value=String(etat.age);
     ControleLecture.majReglage();
     this.hud();
     this.vue("accueil");
+    if(!etat.bienvenueVue)this.bienvenue();
+  },
+  missionRecommandee(){
+    const missions=toutesMissions();
+    return missions.find(mission=>mission.id===this.recommandeId)||missions.find(mission=>!estTerminee(fiche(mission.id)))||missions[0];
+  },
+  commencer(){
+    const mission=this.missionRecommandee();
+    if(mission)this.ouvrir(mission.id);
+  },
+  choisirMission(){
+    this.choixMissionOuvert=!this.choixMissionOuvert;
+    this.appliquerMode();
+  },
+  majAccueil(){
+    const missions=toutesMissions();
+    const mission=this.missionRecommandee();
+    const terminee=!missions.some(candidate=>!estTerminee(fiche(candidate.id)));
+    $("titreAccueilSimple").textContent=terminee?"Tu as exploré toutes les missions !":mission?`Prêt pour « ${mission.titre} » ?`:"Prêt pour une nouvelle aventure ?";
+    $("texteAccueilSimple").textContent=terminee?"Tu peux rejouer une histoire ou jouer avec les sons.":"Tui te propose une mission. Une petite étape à la fois, sans chrono à battre.";
+    $("btnCommencer").textContent=terminee?"🔁 Rejouer avec Tui":"▶ Commencer avec Tui";
+    $("btnChoisirMission").textContent=this.choixMissionOuvert?"↑ Masquer les missions":"📚 Choisir une mission";
+    $("progressSimple").textContent=trancheAge()==="5-6"?`${etat.recompenses.length} autocollant(s) dans ton album`:`${totalEtoiles()} étoile(s) · ${etat.recompenses.length} autocollant(s)`;
+  },
+  appliquerMode(){
+    const simple=etat.reglages.simple!==false;
+    document.body.classList.toggle("mode-simple",simple);
+    $("accueilSimple").classList.toggle("cache",!simple);
+    $("bubbleAccueil").classList.toggle("cache",simple);
+    $("zoneConfiguration").classList.toggle("cache",simple);
+    $("carteSonsAccueil").classList.toggle("cache",simple);
+    $("carteCartePei").classList.toggle("cache",simple);
+    $("bubbleSons").classList.toggle("cache",simple);
+    $("consigneSonsSimple").classList.toggle("cache",!simple);
+    $("carteConfigurationSons").classList.toggle("cache",simple);
+    $("carteRevisionsSons").classList.toggle("cache",simple);
+    $("carteMissions").classList.toggle("cache",simple&&!this.choixMissionOuvert);
+    $("navProg").classList.toggle("cache",simple);
+    $("outilsLectureComplets").classList.toggle("cache",simple);
+    $("outilsLectureSimples").classList.toggle("cache",!simple);
+    $("legende").classList.toggle("cache",simple);
+    $("chkSimple").checked=simple;
+    this.majAccueil();
+    this.afficherEtapes();
+  },
+  afficherEtapes(){
+    const simple=etat.reglages.simple!==false;
+    const actif=vueActive==="texte"&&Boolean(texte);
+    const lire=etapeLecture==="lire";
+    const comprendre=etapeLecture==="comprendre";
+    const decouvrir=!lire&&!comprendre;
+    $("carteDefiLecture").classList.toggle("cache",simple&&!lire);
+    $("carteQuiz").classList.toggle("cache",simple&&!comprendre);
+    $("carteVocab").classList.toggle("cache",simple&&!decouvrir);
+    $("carteCulture").classList.toggle("cache",simple&&!decouvrir);
+    $("carteDefiIle").classList.toggle("cache",simple&&!decouvrir);
+    $("etapeLecture").classList.toggle("cache",!simple||!actif);
+    $("btnEtapePrecedente").classList.toggle("cache",!simple||!actif||lire);
+    $("etapeLecture").textContent=lire?"1 · Je lis l’histoire":comprendre?"2 · Je comprends l’histoire":"3 · Je découvre l’île";
+    $("btnEtapePrecedente").textContent=comprendre?"← Relire l’histoire":"← Revoir le quiz";
+    ControleLecture.afficher();
+  },
+  etapePrecedente(){
+    if(etapeLecture==="comprendre")etapeLecture="lire";
+    else if(etapeLecture==="decouvrir")etapeLecture="comprendre";
+    this.afficherEtapes();
+  },
+  bienvenue(){
+    $("bienvenueAge").value=String(etat.age);
+    if(!$("dlgBienvenue").open)$("dlgBienvenue").showModal();
+  },
+  bienvenueCommencer(){
+    const age=Number($("bienvenueAge").value);
+    etat.age=Number.isInteger(age)&&age>=5&&age<=11?age:6;
+    etat.bienvenueVue=true;
+    sauvegarder();
+    $("selAge").value=String(etat.age);
+    $("selGroupeSons").value=String(etat.niveauSons);
+    $("dlgBienvenue").close();
+    this.hud();
+    this.appliquerMode();
+    this.commencer();
+  },
+  bienvenueParents(){
+    etat.bienvenueVue=true;
+    sauvegarder();
+    $("dlgBienvenue").close();
+    this.parents();
   },
   bind(){
+    $("chkSimple").addEventListener("change",event=>{
+      etat.reglages.simple=event.target.checked;
+      this.choixMissionOuvert=false;
+      sauvegarder();
+      this.appliquerMode();
+    });
+    $("dlgBienvenue").addEventListener("cancel",event=>event.preventDefault());
     $("selNiveau").addEventListener("change",()=>this.charger());
     $("selAge").addEventListener("change",event=>{
       etat.age=Number(event.target.value);
@@ -2871,6 +3031,11 @@ const UI={
       const actions={
         accueil:()=>this.vue("accueil"),
         retour:()=>this.vue("accueil"),
+        commencer:()=>this.commencer(),
+        "choisir-mission":()=>this.choisirMission(),
+        "etape-retour":()=>this.etapePrecedente(),
+        "bienvenue-commencer":()=>this.bienvenueCommencer(),
+        "bienvenue-parents":()=>this.bienvenueParents(),
         audio:()=>AudioLocal.basculer(),
         "arreter-audio":()=>AudioLocal.arreter(),
         "ecouter-accueil":()=>AudioLocal.parler($("messageAccueil").textContent),
@@ -2956,6 +3121,7 @@ const UI={
     $("chrono").classList.toggle("cache",tranche==="5-6");
     const prenom=etat.prenom?` ${etat.prenom}`:"";
     $("messageAccueil").textContent=tranche==="5-6"?`Salut${prenom} ! Écoute les sons, joue et collecte tes autocollants. Tu peux demander de l’aide quand tu veux.`:tranche==="7-8"?`Salut${prenom} ! Choisis une mission ou entraîne-toi avec les sons pour gagner étoiles et autocollants.`:`Salut${prenom} ! Choisis une mission, révise tes sons et explore La Réunion à ton rythme.`;
+    this.majAccueil();
   },
   missionsFiltrees(){
     const niveau=$("selNiveau").value;
@@ -2976,7 +3142,7 @@ const UI={
     const liste=this.missionsFiltrees();
     const prochaine=liste.find(mission=>!estTerminee(fiche(mission.id)));
     this.recommandeId=prochaine?prochaine.id:null;
-    $("cardReco").classList.toggle("cache",!prochaine);
+    $("cardReco").classList.toggle("cache",etat.reglages.simple!==false||!prochaine);
     if(prochaine)$("txtReco").textContent=`« ${prochaine.titre} » · ${prochaine.niveau} · ${REGIONS[prochaine.region].emoji} ${REGIONS[prochaine.region].nom}. Trois petites étapes t’attendent !`;
     $("compteurMissions").textContent=`· ${liste.length} mission${liste.length>1?"s":""}`;
     $("grille").innerHTML=liste.map(mission=>{
@@ -2984,10 +3150,14 @@ const UI={
       const etoiles=etoilesDe(f);
       return `<button class="tuile" data-action="ouvrir" data-id="${mission.id}">${this.recommandeId===mission.id?'<span class="reco-flag">Conseillée 🎯</span>':""}<span class="tuile-emoji">${mission.emoji}</span><span class="titre">${esc(mission.titre)}</span><span class="etoiles" aria-label="${etoiles} étoile sur 3">${"⭐".repeat(etoiles)}${"☆".repeat(3-etoiles)}</span><span class="meta"><span>${mission.niveau}</span><span>${REGIONS[mission.region].emoji} ${REGIONS[mission.region].nom}</span><span>${mission.mots} mots</span><span>${mission.questions} questions</span></span></button>`;
     }).join("")||"<p>Aucune mission pour ce choix. Touche « Tous » ou « Toute l’île » pour recommencer.</p>";
+    this.majAccueil();
   },
   ouvrir(id){
     const mission=trouverMission(id);
     if(!mission){notifier("Cette mission n’existe pas.");return;}
+    const anterior=fiche(mission.id);
+    const quizReussi=Boolean(anterior.quizBest&&anterior.quizBest.total>0&&anterior.quizBest.score/anterior.quizBest.total>=2/3);
+    etapeLecture=!anterior.lu?"lire":quizReussi?"decouvrir":"comprendre";
     texte=mission;
     Lecture.reinit();
     $("titreTexte").textContent=`${mission.emoji} ${mission.titre} · ${mission.niveau}`;
@@ -2998,6 +3168,7 @@ const UI={
     Defi.afficher();
     this.afficherMode();
     this.majFicheAffichage();
+    this.afficherEtapes();
   },
   afficherMode(){
     if(!texte)return;
@@ -3048,10 +3219,11 @@ const UI={
     $("navAccueil").classList.toggle("on",vue==="accueil");
     $("navProg").classList.toggle("on",vue==="prog");
     $("navSons").classList.toggle("on",vue==="syllabique");
+    if(vue==="accueil"&&etat.reglages.simple!==false)this.choixMissionOuvert=false;
     if(vue==="accueil")this.charger();
     if(vue==="prog")Progression.afficher();
     if(vue==="syllabique")EntrainementSons.afficher();
-    ControleLecture.afficher();
+    this.appliquerMode();
     window.scrollTo(0,0);
   },
   parents(){
@@ -3062,6 +3234,7 @@ const UI={
       return `${COMPS[id].nom} : ${stat.tot?stat.pct+" %":"pas encore évaluée"}`;
     }).join(" · ");
     $("rapportParents").textContent=`Âge : ${etat.age} ans (${trancheAge()}). ${missionsTerminees()} mission(s) terminée(s) · ${totalEtoiles()} étoiles · ${etat.recompenses.length} autocollant(s) · ${sonsAcquis()} son(s) acquis · ${sonsARevoir()} révision(s) due(s) · ${etat.syllabique.mots.length} mot(s) assemblé(s) · ${regions.size} région(s) explorée(s). ${competences}.`;
+    $("chkSimple").checked=etat.reglages.simple!==false;
     $("chkAudio").checked=etat.reglages.audio;
     $("chkAnimations").checked=etat.reglages.animations;
     ControleLecture.majReglage();
@@ -3076,8 +3249,11 @@ const UI={
     etat=etatInitial();
     centreSel="tous";
     regionSel="toutes";
+    etapeLecture="lire";
+    this.choixMissionOuvert=false;
     texte=null;
     $("dlgParents").close();
+    $("dlgBienvenue").close();
     $("dlgMicro").close();
     $("microPin").value="";
     $("microErreur").textContent="";
@@ -3088,10 +3264,13 @@ const UI={
     $("selGroupeSons").value="1";
     $("selMode").value=etat.reglages.mode;
     $("chkAnimations").checked=etat.reglages.animations;
+    $("chkSimple").checked=etat.reglages.simple!==false;
+    $("bienvenueAge").value=String(etat.age);
     AudioLocal.majBouton();
     ControleLecture.majReglage();
     this.hud();
     this.vue("accueil");
+    this.bienvenue();
     notifier("Les progrès ont été effacés. Une nouvelle aventure commence !");
   }
 };
